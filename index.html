@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ôn Thi Khoa Học Trái Đất (GE1013) — 528 Câu Trắc Nghiệm &amp; Giải Thích</title>
+  <title>Ôn Thi Khoa Học Trái Đất (GE1013) — Lý Thuyết &amp; 528 Câu Trắc Nghiệm</title>
   <script>
     (function () {
       try {
@@ -40,7 +40,7 @@
         </div>
         <div class="brand-text">
           <h1 id="courseTitle" class="brand-title">Khoa học Trái Đất (GE1013)</h1>
-          <p class="brand-subtitle">Hệ thống Luyện thi Trắc nghiệm &amp; Giải thích chi tiết</p>
+          <p class="brand-subtitle">Hệ thống Lý thuyết trọng tâm &amp; Luyện thi Trắc nghiệm chi tiết</p>
         </div>
       </div>
     </div>
@@ -101,6 +101,33 @@
     </div>
   </header>
 
+  <!-- Primary Mode Switch Bar: Theory vs Quiz Practice -->
+  <nav id="appModeNav" class="app-mode-nav" aria-label="Chuyển đổi chế độ Lý thuyết và Luyện tập trắc nghiệm">
+    <div class="app-mode-nav-inner">
+      <div class="mode-switch-group" role="tablist" aria-label="Chế độ học tập">
+        <button type="button" id="btnModeTheory" class="mode-tab-btn" role="tab" aria-selected="false" data-mode="theory">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>Lý thuyết</span>
+          <span class="mode-tab-pill">6 chương</span>
+        </button>
+
+        <button type="button" id="btnModeQuiz" class="mode-tab-btn is-active" role="tab" aria-selected="true" data-mode="quiz">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span>Luyện tập trắc nghiệm</span>
+          <span class="mode-tab-pill">528 câu</span>
+        </button>
+      </div>
+
+      <div id="modeNavStatus" class="mode-nav-status desktop-only"></div>
+    </div>
+  </nav>
+
   <!-- Mobile Backdrop for Drawers -->
   <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
 
@@ -110,7 +137,7 @@
     <aside id="chapterSidebar" class="sidebar-left" aria-label="Danh sách Chương và Bài tập">
       <div class="sidebar-header">
         <div>
-          <h2 class="sidebar-title">Chương &amp; Bài tập</h2>
+          <h2 id="sidebarTitle" class="sidebar-title">Chương &amp; Bài tập</h2>
           <p class="sidebar-desc" id="sidebarMetaText">6 chương • Chia theo bài 20 câu</p>
         </div>
         <button type="button" id="btnCloseSidebar" class="icon-btn mobile-only" aria-label="Đóng danh mục">
@@ -126,6 +153,10 @@
 
       <div id="chapterListContainer" class="chapter-list">
         <!-- Populated dynamically by app.js -->
+      </div>
+
+      <div id="theorySidebarList" class="chapter-list" hidden>
+        <!-- Populated dynamically by app.js in Theory Mode -->
       </div>
     </aside>
 
@@ -241,6 +272,15 @@
         <span class="sep">•</span>
         <kbd>R</kbd> làm lại câu đang xem
       </div>
+
+      <!-- Theory Mode Workspace (Hidden when in Quiz Mode) -->
+      <section id="theoryWorkspace" class="theory-workspace" aria-label="Nội dung lý thuyết theo chương" hidden>
+        <div id="theoryChapterTabs" class="theory-chapter-tabs" role="tablist" aria-label="Chọn nhanh chương lý thuyết"></div>
+        <article id="theoryHeroCard" class="theory-hero-card"></article>
+        <div id="theoryMobileToc" class="theory-mobile-toc"></div>
+        <div id="theoryContentContainer" class="theory-content-container"></div>
+        <div id="theoryBottomFooter" class="theory-bottom-footer"></div>
+      </section>
     </main>
 
     <!-- Right Sidebar: Question Palette -->
@@ -298,6 +338,24 @@
           </button>
           <button type="button" id="btnNextSet" class="btn-set-step" title="Chuyển sang bài tập tiếp theo">
             Bài tiếp →
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Sidebar: Theory Table of Contents (Hidden when in Quiz Mode) -->
+    <aside id="theoryTocSidebar" class="sidebar-right theory-toc-sidebar" aria-label="Mục lục chương lý thuyết" hidden>
+      <div class="palette-card theory-toc-card">
+        <div class="palette-header">
+          <div>
+            <h3 class="palette-title">Mục lục chương</h3>
+            <p id="theoryTocSubtitle" class="palette-subtitle">Chọn mục để nhảy nhanh</p>
+          </div>
+        </div>
+        <nav id="theoryTocList" class="theory-toc-list" aria-label="Danh sách các mục lý thuyết"></nav>
+        <div class="theory-toc-footer">
+          <button type="button" id="btnTheoryTocToQuiz" class="btn-theory-to-quiz-sm">
+            Làm bài tập Chương này →
           </button>
         </div>
       </div>
@@ -423,6 +481,7 @@
 
   <!-- Offline Data & App Scripts -->
   <script src="data.js"></script>
+  <script src="theory_data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

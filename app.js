@@ -8,6 +8,7 @@
 
   var STORAGE_KEY = 'ge1013_quiz_state_v1';
   var THEME_KEY = 'ge1013_theme_v1';
+  var THEORY_UI_KEY = 'ge1013_theory_ui_v1';
   var DEFAULT_SET_SIZE = 20;
 
   /* ------------------------------------------------------------------------
@@ -21,6 +22,14 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function renderRichInlineText(value) {
+    var escaped = escapeHtml(value);
+    return escaped
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+      .replace(/\n/g, '<br />');
   }
 
   var SUB_SUP_NORM_MAP = {
@@ -602,6 +611,23 @@
     dom.searchInput = document.getElementById('searchInput');
     dom.searchMetaText = document.getElementById('searchMetaText');
     dom.searchResultsList = document.getElementById('searchResultsList');
+
+    // Mode Switcher & Theory Workspace
+    dom.btnModeTheory = document.getElementById('btnModeTheory');
+    dom.btnModeQuiz = document.getElementById('btnModeQuiz');
+    dom.modeNavStatus = document.getElementById('modeNavStatus');
+    dom.sidebarTitle = document.getElementById('sidebarTitle');
+    dom.theorySidebarList = document.getElementById('theorySidebarList');
+    dom.theoryWorkspace = document.getElementById('theoryWorkspace');
+    dom.theoryChapterTabs = document.getElementById('theoryChapterTabs');
+    dom.theoryHeroCard = document.getElementById('theoryHeroCard');
+    dom.theoryMobileToc = document.getElementById('theoryMobileToc');
+    dom.theoryContentContainer = document.getElementById('theoryContentContainer');
+    dom.theoryBottomFooter = document.getElementById('theoryBottomFooter');
+    dom.theoryTocSidebar = document.getElementById('theoryTocSidebar');
+    dom.theoryTocSubtitle = document.getElementById('theoryTocSubtitle');
+    dom.theoryTocList = document.getElementById('theoryTocList');
+    dom.btnTheoryTocToQuiz = document.getElementById('btnTheoryTocToQuiz');
   }
 
   /* ------------------------------------------------------------------------
@@ -1593,6 +1619,646 @@
     renderContextHeader();
     renderQuestionsList();
     renderPalette();
+    applyAppModeUI();
+  }
+
+  /* ------------------------------------------------------------------------
+     Theory Mode: Data Loading, Rendering, Table of Contents & Mode Switching
+     ------------------------------------------------------------------------ */
+  var rawTheoryData = window.THEORY_DATA;
+  var theoryChapters = [];
+  var theoryChapterById = new Map();
+  var theoryTocObserver = null;
+
+  var theoryUiState = {
+    appMode: 'quiz', // 'quiz' | 'theory'
+    activeTheoryChapterId: 'chapter-1'
+  };
+
+  var CALLOUT_ICONS = {
+    info: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
+    formula:
+      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>',
+    tip: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"></path></svg>',
+    warning:
+      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+  };
+
+  function normalizeTheoryData(data) {
+    theoryChapters = [];
+    theoryChapterById = new Map();
+    if (!data || !Array.isArray(data.chapters)) return false;
+
+    theoryChapters = data.chapters
+      .slice()
+      .sort(function (a, b) {
+        return (Number(a.chapterNumber) || 0) - (Number(b.chapterNumber) || 0);
+      })
+      .map(function (ch) {
+        var norm = {
+          id: ch.id || 'chapter-' + ch.chapterNumber,
+          chapterNumber: Number(ch.chapterNumber) || 1,
+          title: ch.title || 'Chương ' + ch.chapterNumber,
+          subtitle: ch.subtitle || '',
+          sourceNote: ch.sourceNote || '',
+          quizSummary: ch.quizSummary || '',
+          sections: Array.isArray(ch.sections) ? ch.sections : []
+        };
+        theoryChapterById.set(norm.id, norm);
+        return norm;
+      });
+
+    return theoryChapters.length > 0;
+  }
+
+  function isTheoryMode() {
+    return theoryUiState.appMode === 'theory';
+  }
+
+  function loadTheoryUiState() {
+    var firstId = theoryChapters[0] ? theoryChapters[0].id : 'chapter-1';
+    theoryUiState = {
+      appMode: 'quiz',
+      activeTheoryChapterId: firstId
+    };
+    try {
+      var raw = localStorage.getItem(THEORY_UI_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return;
+      if (parsed.appMode === 'theory' || parsed.appMode === 'quiz') {
+        theoryUiState.appMode = parsed.appMode;
+      }
+      if (parsed.activeTheoryChapterId && theoryChapterById.has(parsed.activeTheoryChapterId)) {
+        theoryUiState.activeTheoryChapterId = parsed.activeTheoryChapterId;
+      }
+    } catch (e) {
+      // Ignore storage errors gracefully
+    }
+  }
+
+  function saveTheoryUiState() {
+    try {
+      localStorage.setItem(THEORY_UI_KEY, JSON.stringify(theoryUiState));
+    } catch (e) {}
+  }
+
+  function getActiveTheoryChapter() {
+    return theoryChapterById.get(theoryUiState.activeTheoryChapterId) || theoryChapters[0] || null;
+  }
+
+  function disconnectTheoryTocObserver() {
+    if (theoryTocObserver) {
+      theoryTocObserver.disconnect();
+      theoryTocObserver = null;
+    }
+  }
+
+  function highlightActiveTheoryToc(sectionId) {
+    if (!dom.theoryTocList) return;
+    var links = dom.theoryTocList.querySelectorAll('.theory-toc-link');
+    links.forEach(function (link) {
+      link.classList.toggle('is-active', link.dataset.sectionId === sectionId);
+    });
+  }
+
+  function setupTheoryTocObserver() {
+    disconnectTheoryTocObserver();
+    if (!isTheoryMode() || !('IntersectionObserver' in window) || !dom.theoryContentContainer) {
+      return;
+    }
+    var sectionEls = dom.theoryContentContainer.querySelectorAll('.theory-section-card');
+    if (!sectionEls.length) return;
+
+    theoryTocObserver = new IntersectionObserver(
+      function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting && entries[i].target && entries[i].target.id) {
+            highlightActiveTheoryToc(entries[i].target.id);
+            break;
+          }
+        }
+      },
+      {
+        root: null,
+        rootMargin: '-120px 0px -65% 0px',
+        threshold: 0.05
+      }
+    );
+
+    sectionEls.forEach(function (el) {
+      theoryTocObserver.observe(el);
+    });
+  }
+
+  function jumpToTheorySection(sectionId) {
+    var target = document.getElementById(sectionId);
+    if (target) {
+      highlightActiveTheoryToc(sectionId);
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function renderTheorySidebar() {
+    if (!dom.theorySidebarList) return;
+    var activeTCh = getActiveTheoryChapter();
+    var frag = document.createDocumentFragment();
+
+    theoryChapters.forEach(function (tCh) {
+      var quizCh = chapterById.get(tCh.id);
+      var isCurrent = activeTCh && activeTCh.id === tCh.id;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theory-sidebar-btn' + (isCurrent ? ' is-active' : '');
+      btn.dataset.theoryChapterId = tCh.id;
+
+      var qCountText = quizCh ? quizCh.questionCount + ' câu trắc nghiệm' : '';
+      btn.innerHTML =
+        '<div class="theory-sidebar-top">' +
+        '<span class="ch-num-badge">' +
+        escapeHtml(tCh.title) +
+        '</span>' +
+        '<span class="ch-q-total">' +
+        escapeHtml(tCh.sections.length + ' mục lớn') +
+        '</span>' +
+        '</div>' +
+        '<div class="theory-sidebar-sub">' +
+        escapeHtml(tCh.subtitle) +
+        '</div>' +
+        (qCountText
+          ? '<div class="theory-sidebar-meta">' + escapeHtml(qCountText) + '</div>'
+          : '');
+
+      btn.addEventListener('click', function () {
+        selectTheoryChapter(tCh.id);
+        closeAllDrawers();
+      });
+
+      frag.appendChild(btn);
+    });
+
+    dom.theorySidebarList.innerHTML = '';
+    dom.theorySidebarList.appendChild(frag);
+  }
+
+  function buildTheoryBlockElement(block) {
+    if (!block || !block.type) return null;
+
+    if (block.type === 'paragraph') {
+      var p = document.createElement('p');
+      p.className = 'theory-paragraph';
+      p.innerHTML = renderRichInlineText(block.text || '');
+      return p;
+    }
+
+    if (block.type === 'subheading') {
+      var h4 = document.createElement('h4');
+      h4.className = 'theory-subheading';
+      h4.textContent = block.text || '';
+      return h4;
+    }
+
+    if (block.type === 'bullets' && Array.isArray(block.items)) {
+      var ul = document.createElement('ul');
+      ul.className = 'theory-bullets';
+      block.items.forEach(function (itemText) {
+        var li = document.createElement('li');
+        li.innerHTML = renderRichInlineText(itemText);
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+
+    if (block.type === 'table' && Array.isArray(block.headers) && Array.isArray(block.rows)) {
+      var wrapBlock = document.createElement('div');
+      wrapBlock.className = 'theory-table-block';
+
+      if (block.caption) {
+        var cap = document.createElement('div');
+        cap.className = 'theory-table-caption';
+        cap.textContent = block.caption;
+        wrapBlock.appendChild(cap);
+      }
+
+      var scrollWrap = document.createElement('div');
+      scrollWrap.className = 'theory-table-wrap';
+
+      var table = document.createElement('table');
+      table.className = 'theory-table';
+
+      var thead = document.createElement('thead');
+      var headTr = document.createElement('tr');
+      block.headers.forEach(function (hText) {
+        var th = document.createElement('th');
+        th.textContent = hText;
+        headTr.appendChild(th);
+      });
+      thead.appendChild(headTr);
+      table.appendChild(thead);
+
+      var tbody = document.createElement('tbody');
+      block.rows.forEach(function (row) {
+        var tr = document.createElement('tr');
+        row.forEach(function (cellText) {
+          var td = document.createElement('td');
+          td.innerHTML = renderRichInlineText(cellText);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+
+      scrollWrap.appendChild(table);
+      wrapBlock.appendChild(scrollWrap);
+      return wrapBlock;
+    }
+
+    if (block.type === 'callout') {
+      var variant = ['info', 'formula', 'tip', 'warning'].indexOf(block.variant) !== -1
+        ? block.variant
+        : 'info';
+      var box = document.createElement('div');
+      box.className = 'theory-callout is-' + variant;
+
+      var titleDiv = document.createElement('div');
+      titleDiv.className = 'theory-callout-title';
+      titleDiv.innerHTML =
+        (CALLOUT_ICONS[variant] || CALLOUT_ICONS.info) +
+        '<span>' +
+        escapeHtml(block.title || 'Ghi chú quan trọng') +
+        '</span>';
+      box.appendChild(titleDiv);
+
+      if (Array.isArray(block.items) && block.items.length > 0) {
+        var list = document.createElement('ul');
+        list.className = 'theory-callout-list';
+        block.items.forEach(function (it) {
+          var li = document.createElement('li');
+          li.innerHTML = renderRichInlineText(it);
+          list.appendChild(li);
+        });
+        box.appendChild(list);
+      }
+      return box;
+    }
+
+    return null;
+  }
+
+  function renderTheoryWorkspace() {
+    if (!dom.theoryWorkspace) return;
+    disconnectTheoryTocObserver();
+
+    if (!theoryChapters.length) {
+      dom.theoryContentContainer.innerHTML =
+        '<div class="error-card"><h2>Không tìm thấy dữ liệu lý thuyết (<code>theory_data.js</code>)</h2><p>Vui lòng đảm bảo file <code>theory_data.js</code> nằm cùng thư mục với <code>index.html</code>.</p></div>';
+      return;
+    }
+
+    var activeTCh = getActiveTheoryChapter();
+    if (!activeTCh) return;
+    var quizCh = chapterById.get(activeTCh.id);
+
+    // 1. Quick Chapter Selector Pills (Chương 1 -> Chương 6)
+    var tabsFrag = document.createDocumentFragment();
+    theoryChapters.forEach(function (tCh) {
+      var tabBtn = document.createElement('button');
+      tabBtn.type = 'button';
+      tabBtn.role = 'tab';
+      var isCurrent = tCh.id === activeTCh.id;
+      tabBtn.className = 'theory-ch-pill' + (isCurrent ? ' is-active' : '');
+      tabBtn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+      tabBtn.dataset.theoryChapterId = tCh.id;
+      tabBtn.textContent = tCh.title;
+      tabBtn.addEventListener('click', function () {
+        selectTheoryChapter(tCh.id);
+      });
+      tabsFrag.appendChild(tabBtn);
+    });
+    dom.theoryChapterTabs.innerHTML = '';
+    dom.theoryChapterTabs.appendChild(tabsFrag);
+
+    // 2. Chapter Hero Card
+    dom.theoryHeroCard.innerHTML = '';
+    var heroTop = document.createElement('div');
+    heroTop.className = 'theory-hero-top';
+
+    var badgesWrap = document.createElement('div');
+    badgesWrap.className = 'theory-hero-badges';
+    badgesWrap.innerHTML =
+      '<span class="crumb-badge">' +
+      escapeHtml(activeTCh.title) +
+      '</span>' +
+      '<span class="crumb-badge crumb-badge-secondary">' +
+      escapeHtml(activeTCh.sections.length + ' mục trọng tâm') +
+      '</span>' +
+      (quizCh
+        ? '<span class="crumb-badge crumb-badge-secondary">' +
+          escapeHtml(quizCh.questionCount + ' câu trắc nghiệm') +
+          '</span>'
+        : '');
+
+    var quickQuizBtn = document.createElement('button');
+    quickQuizBtn.type = 'button';
+    quickQuizBtn.className = 'btn-primary-sm';
+    quickQuizBtn.textContent = 'Làm trắc nghiệm ' + activeTCh.title + ' →';
+    quickQuizBtn.addEventListener('click', function () {
+      goToChapterQuiz(activeTCh.id);
+    });
+
+    heroTop.appendChild(badgesWrap);
+    heroTop.appendChild(quickQuizBtn);
+    dom.theoryHeroCard.appendChild(heroTop);
+
+    var h2 = document.createElement('h2');
+    h2.className = 'theory-hero-title';
+    h2.textContent = activeTCh.title + ' — ' + activeTCh.subtitle;
+    dom.theoryHeroCard.appendChild(h2);
+
+    if (activeTCh.sourceNote) {
+      var srcP = document.createElement('p');
+      srcP.className = 'theory-hero-source';
+      srcP.textContent = activeTCh.sourceNote;
+      dom.theoryHeroCard.appendChild(srcP);
+    }
+
+    if (activeTCh.chapterNumber === 1 && rawTheoryData && rawTheoryData.overview) {
+      var ovDiv = document.createElement('div');
+      ovDiv.className = 'theory-overview-box';
+      ovDiv.innerHTML = renderRichInlineText(rawTheoryData.overview);
+      dom.theoryHeroCard.appendChild(ovDiv);
+    }
+
+    // 3. Mobile/Tablet Inline TOC + Right Desktop Sticky TOC
+    dom.theoryMobileToc.innerHTML = '';
+    var mTocTitle = document.createElement('div');
+    mTocTitle.className = 'theory-mobile-toc-title';
+    mTocTitle.textContent = 'Mục lục nhanh ' + activeTCh.title;
+    dom.theoryMobileToc.appendChild(mTocTitle);
+
+    var mTocChips = document.createElement('div');
+    mTocChips.className = 'theory-mobile-toc-chips';
+
+    var dTocFrag = document.createDocumentFragment();
+    dom.theoryTocSubtitle.textContent = activeTCh.title + ' • ' + activeTCh.sections.length + ' mục';
+
+    activeTCh.sections.forEach(function (sec, sIdx) {
+      var mChip = document.createElement('button');
+      mChip.type = 'button';
+      mChip.className = 'theory-mobile-toc-chip';
+      mChip.textContent = sec.roman + '. ' + sec.title;
+      mChip.addEventListener('click', function () {
+        jumpToTheorySection(sec.id);
+      });
+      mTocChips.appendChild(mChip);
+
+      var dLink = document.createElement('button');
+      dLink.type = 'button';
+      dLink.className = 'theory-toc-link' + (sIdx === 0 ? ' is-active' : '');
+      dLink.dataset.sectionId = sec.id;
+      dLink.innerHTML =
+        '<span class="theory-toc-roman">' +
+        escapeHtml(sec.roman + '.') +
+        '</span><span>' +
+        escapeHtml(sec.title) +
+        '</span>';
+      dLink.addEventListener('click', function () {
+        jumpToTheorySection(sec.id);
+      });
+      dTocFrag.appendChild(dLink);
+    });
+
+    dom.theoryMobileToc.appendChild(mTocChips);
+    dom.theoryTocList.innerHTML = '';
+    dom.theoryTocList.appendChild(dTocFrag);
+    dom.btnTheoryTocToQuiz.textContent = 'Làm bài tập ' + activeTCh.title + ' →';
+
+    // 4. Sections Content
+    var contentFrag = document.createDocumentFragment();
+    activeTCh.sections.forEach(function (sec) {
+      var secEl = document.createElement('section');
+      secEl.className = 'theory-section-card';
+      secEl.id = sec.id;
+
+      var secHead = document.createElement('div');
+      secHead.className = 'theory-section-header';
+
+      var romanBadge = document.createElement('span');
+      romanBadge.className = 'theory-roman-badge';
+      romanBadge.textContent = sec.roman;
+
+      var secTitle = document.createElement('h3');
+      secTitle.className = 'theory-section-title';
+      secTitle.textContent = sec.title;
+
+      secHead.appendChild(romanBadge);
+      secHead.appendChild(secTitle);
+      secEl.appendChild(secHead);
+
+      var blocksWrap = document.createElement('div');
+      blocksWrap.className = 'theory-blocks';
+      if (Array.isArray(sec.blocks)) {
+        sec.blocks.forEach(function (blk) {
+          var el = buildTheoryBlockElement(blk);
+          if (el) blocksWrap.appendChild(el);
+        });
+      }
+      secEl.appendChild(blocksWrap);
+      contentFrag.appendChild(secEl);
+    });
+
+    dom.theoryContentContainer.innerHTML = '';
+    dom.theoryContentContainer.appendChild(contentFrag);
+
+    // 5. Bottom CTA Card ("Làm bài tập trắc nghiệm Chương này →") & Prev/Next Chapter Buttons
+    dom.theoryBottomFooter.innerHTML = '';
+    var ctaCard = document.createElement('div');
+    ctaCard.className = 'theory-cta-card';
+
+    var ctaText = document.createElement('div');
+    ctaText.className = 'theory-cta-text';
+    var ctaH3 = document.createElement('h3');
+    ctaH3.textContent = 'Sẵn sàng kiểm tra kiến thức ' + activeTCh.title + '?';
+    var ctaP = document.createElement('p');
+    ctaP.textContent = quizCh
+      ? 'Chuyển thẳng sang ' +
+        quizCh.sets.length +
+        ' bài tập trắc nghiệm (' +
+        quizCh.questionCount +
+        ' câu hỏi kèm giải thích chi tiết) của ' +
+        activeTCh.title +
+        '.'
+      : activeTCh.quizSummary || 'Luyện tập các câu hỏi trắc nghiệm của chương này.';
+    ctaText.appendChild(ctaH3);
+    ctaText.appendChild(ctaP);
+
+    var ctaBtn = document.createElement('button');
+    ctaBtn.type = 'button';
+    ctaBtn.id = 'btnTheoryToQuizBottom';
+    ctaBtn.className = 'btn-theory-to-quiz-lg';
+    ctaBtn.textContent = 'Làm bài tập trắc nghiệm Chương này →';
+    ctaBtn.addEventListener('click', function () {
+      goToChapterQuiz(activeTCh.id);
+    });
+
+    ctaCard.appendChild(ctaText);
+    ctaCard.appendChild(ctaBtn);
+    dom.theoryBottomFooter.appendChild(ctaCard);
+
+    var stepNav = document.createElement('div');
+    stepNav.className = 'theory-chapter-step-nav';
+
+    var currentPos = theoryChapters.findIndex(function (c) {
+      return c.id === activeTCh.id;
+    });
+    var prevTCh = currentPos > 0 ? theoryChapters[currentPos - 1] : null;
+    var nextTCh =
+      currentPos !== -1 && currentPos < theoryChapters.length - 1
+        ? theoryChapters[currentPos + 1]
+        : null;
+
+    var prevStepBtn = document.createElement('button');
+    prevStepBtn.type = 'button';
+    prevStepBtn.className = 'btn-theory-step';
+    prevStepBtn.disabled = !prevTCh;
+    prevStepBtn.textContent = prevTCh ? '← Lý thuyết ' + prevTCh.title : '← Đây là Chương đầu tiên';
+    if (prevTCh) {
+      prevStepBtn.addEventListener('click', function () {
+        selectTheoryChapter(prevTCh.id);
+      });
+    }
+
+    var nextStepBtn = document.createElement('button');
+    nextStepBtn.type = 'button';
+    nextStepBtn.className = 'btn-theory-step';
+    nextStepBtn.disabled = !nextTCh;
+    nextStepBtn.textContent = nextTCh ? 'Lý thuyết ' + nextTCh.title + ' →' : 'Đã đến Chương cuối cùng';
+    if (nextTCh) {
+      nextStepBtn.addEventListener('click', function () {
+        selectTheoryChapter(nextTCh.id);
+      });
+    }
+
+    stepNav.appendChild(prevStepBtn);
+    stepNav.appendChild(nextStepBtn);
+    dom.theoryBottomFooter.appendChild(stepNav);
+
+    renderTheorySidebar();
+    setupTheoryTocObserver();
+  }
+
+  function applyAppModeUI() {
+    var theoryActive = isTheoryMode();
+
+    if (dom.btnModeTheory && dom.btnModeQuiz) {
+      dom.btnModeTheory.classList.toggle('is-active', theoryActive);
+      dom.btnModeTheory.setAttribute('aria-selected', theoryActive ? 'true' : 'false');
+      dom.btnModeQuiz.classList.toggle('is-active', !theoryActive);
+      dom.btnModeQuiz.setAttribute('aria-selected', !theoryActive ? 'true' : 'false');
+    }
+
+    if (theoryActive) {
+      disconnectListObserver();
+      dom.workspaceHeaderCard.hidden = true;
+      dom.reviewModeBanner.hidden = true;
+      dom.questionsContainer.hidden = true;
+      dom.setCompletionCard.hidden = true;
+      dom.keyboardHintBar.hidden = true;
+      dom.paletteSidebar.hidden = true;
+      dom.mobileBottomBar.hidden = true;
+      dom.chapterListContainer.hidden = true;
+
+      dom.theorySidebarList.hidden = false;
+      dom.theoryWorkspace.hidden = false;
+      dom.theoryTocSidebar.hidden = false;
+
+      if (dom.sidebarTitle) dom.sidebarTitle.textContent = 'Lý thuyết 6 Chương';
+      if (dom.sidebarMetaText) {
+        dom.sidebarMetaText.textContent =
+          theoryChapters.length + ' chương • Bảng biểu & Mẹo bẫy LMS';
+      }
+
+      var activeTCh = getActiveTheoryChapter();
+      if (dom.modeNavStatus && activeTCh) {
+        dom.modeNavStatus.textContent = 'Đang đọc: ' + activeTCh.title + ' — ' + activeTCh.subtitle;
+      }
+
+      renderTheoryWorkspace();
+    } else {
+      disconnectTheoryTocObserver();
+      dom.theorySidebarList.hidden = true;
+      dom.theoryWorkspace.hidden = true;
+      dom.theoryTocSidebar.hidden = true;
+
+      dom.workspaceHeaderCard.hidden = false;
+      dom.questionsContainer.hidden = false;
+      dom.paletteSidebar.hidden = false;
+      dom.mobileBottomBar.hidden = false;
+      dom.chapterListContainer.hidden = false;
+
+      if (dom.sidebarTitle) dom.sidebarTitle.textContent = 'Chương & Bài tập';
+      if (dom.sidebarMetaText) {
+        dom.sidebarMetaText.textContent =
+          chapters.length +
+          ' chương • ' +
+          totalCourseQuestions +
+          ' câu • Bài ' +
+          (rawData && rawData.setSize ? rawData.setSize : 20) +
+          ' câu';
+      }
+
+      var activeCh = getActiveChapter();
+      var activeSet = getActiveSet();
+      if (dom.modeNavStatus && activeCh) {
+        dom.modeNavStatus.textContent = isReviewMode()
+          ? 'Đang ôn tập câu sai: ' + activeCh.title
+          : 'Đang luyện tập: ' + activeCh.title + (activeSet ? ' — ' + activeSet.title : '');
+      }
+    }
+  }
+
+  function switchAppMode(mode, options) {
+    if (mode !== 'theory' && mode !== 'quiz') return;
+    var opts = options || {};
+    if (mode === 'theory' && !opts.preserveTheoryChapter) {
+      var curQuizCh = getActiveChapter();
+      if (curQuizCh && theoryChapterById.has(curQuizCh.id) && !opts.keepSavedTheoryChapter) {
+        theoryUiState.activeTheoryChapterId = curQuizCh.id;
+      }
+    }
+    theoryUiState.appMode = mode;
+    saveTheoryUiState();
+    closeAllDrawers();
+
+    if (mode === 'quiz') {
+      renderAll();
+    } else {
+      applyAppModeUI();
+    }
+
+    if (!opts.silentScroll) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function selectTheoryChapter(chapterId) {
+    if (!theoryChapterById.has(chapterId)) return;
+    theoryUiState.activeTheoryChapterId = chapterId;
+    theoryUiState.appMode = 'theory';
+    saveTheoryUiState();
+    applyAppModeUI();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goToChapterQuiz(chapterId) {
+    if (!chapterById.has(chapterId)) return;
+    var ch = chapterById.get(chapterId);
+    theoryUiState.appMode = 'quiz';
+    theoryUiState.activeTheoryChapterId = chapterId;
+    saveTheoryUiState();
+    selectChapterSet(chapterId, 1);
+    showToast('Đã chuyển sang luyện tập trắc nghiệm ' + ch.title + ' (Bài 1)');
   }
 
   /* ------------------------------------------------------------------------
@@ -2072,6 +2738,9 @@
 
       btn.addEventListener('click', function () {
         closeSearchModal();
+        if (isTheoryMode()) {
+          switchAppMode('quiz', { silentScroll: true });
+        }
         state.reviewSession = null;
         state.activeChapterId = meta.chapterId;
         state.activeSetIndex = meta.setIndex;
@@ -2191,6 +2860,24 @@
       performSearch(dom.searchInput.value);
     });
 
+    // Mode Switcher & Theory Controls
+    if (dom.btnModeTheory) {
+      dom.btnModeTheory.addEventListener('click', function () {
+        switchAppMode('theory');
+      });
+    }
+    if (dom.btnModeQuiz) {
+      dom.btnModeQuiz.addEventListener('click', function () {
+        switchAppMode('quiz');
+      });
+    }
+    if (dom.btnTheoryTocToQuiz) {
+      dom.btnTheoryTocToQuiz.addEventListener('click', function () {
+        var activeTCh = getActiveTheoryChapter();
+        if (activeTCh) goToChapterQuiz(activeTCh.id);
+      });
+    }
+
     // Scroll Top Floating Button
     window.addEventListener(
       'scroll',
@@ -2227,7 +2914,8 @@
         return;
       }
 
-      // Ignore single-key shortcuts when modal/drawer is open or user is typing in an input
+      // Ignore single-key shortcuts when modal/drawer is open, in Theory Mode, or typing in an input
+      if (isTheoryMode()) return;
       if (!dom.resetModal.hidden || !dom.searchModal.hidden || !dom.drawerBackdrop.hidden) return;
       var activeEl = document.activeElement;
       var activeTag = activeEl && activeEl.tagName ? String(activeEl.tagName).toUpperCase() : '';
@@ -2312,6 +3000,8 @@
       chapters.length + ' chương • ' + totalCourseQuestions + ' câu • Bài ' + (rawData.setSize || 20) + ' câu';
 
     loadState();
+    normalizeTheoryData(rawTheoryData);
+    loadTheoryUiState();
     bindEvents();
     renderAll();
   }

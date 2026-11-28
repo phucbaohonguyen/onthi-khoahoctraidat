@@ -51,6 +51,14 @@
   --explain-accent: #0d9488;
   --explain-title: #115e59;
 
+  /* Theory Callouts & Tables */
+  --theory-formula-bg: #eef2ff;
+  --theory-formula-border: #a5b4fc;
+  --theory-formula-accent: #4f46e5;
+  --theory-formula-title: #3730a3;
+  --theory-table-head-bg: #f1f5f9;
+  --theory-table-stripe: #f8fafc;
+
   /* Shadows & Radius */
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
@@ -112,6 +120,14 @@ html[data-theme="dark"] {
   --explain-border: rgba(45, 212, 191, 0.36);
   --explain-accent: #2dd4bf;
   --explain-title: #5eead4;
+
+  /* Theory Callouts & Tables */
+  --theory-formula-bg: rgba(99, 102, 241, 0.14);
+  --theory-formula-border: rgba(129, 140, 248, 0.42);
+  --theory-formula-accent: #818cf8;
+  --theory-formula-title: #c7d2fe;
+  --theory-table-head-bg: #1e2c44;
+  --theory-table-stripe: rgba(30, 44, 68, 0.45);
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -2202,5 +2218,742 @@ html[data-theme="dark"] .toast-msg {
 
   .toast-msg {
     text-align: center;
+  }
+}
+
+/* ==========================================================================
+   Primary Mode Switch Bar (Theory vs Quiz Practice)
+   ========================================================================== */
+.app-mode-nav {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 44;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-xs);
+}
+
+.app-mode-nav-inner {
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mode-switch-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  gap: 4px;
+}
+
+.mode-tab-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.87rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.mode-tab-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.mode-tab-btn.is-active {
+  background: var(--primary);
+  color: var(--primary-contrast);
+  box-shadow: var(--shadow-xs);
+}
+
+.mode-tab-pill {
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}
+
+.mode-tab-btn.is-active .mode-tab-pill {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--primary-contrast);
+  border-color: transparent;
+}
+
+.mode-nav-status {
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-left {
+  top: calc(var(--header-height) + 64px);
+  max-height: calc(100vh - var(--header-height) - 80px);
+}
+
+.sidebar-right {
+  top: calc(var(--header-height) + 64px);
+}
+
+.question-card {
+  scroll-margin-top: calc(var(--header-height) + 68px);
+}
+
+/* ==========================================================================
+   Theory Mode Workspace, Typography, Tables, Callouts & TOC
+   ========================================================================== */
+.theory-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.theory-chapter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: thin;
+}
+
+.theory-ch-pill {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+  box-shadow: var(--shadow-xs);
+}
+
+.theory-ch-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.theory-ch-pill.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-contrast);
+}
+
+.theory-hero-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.theory-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.theory-hero-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.theory-hero-title {
+  margin: 0;
+  font-size: 1.42rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.32;
+}
+
+.theory-hero-source {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.theory-overview-box {
+  margin-top: 4px;
+  padding: 12px 15px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.68;
+}
+
+/* Mobile & Tablet Inline Table of Contents */
+.theory-mobile-toc {
+  display: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-xs);
+}
+
+.theory-mobile-toc-title {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.theory-mobile-toc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.theory-mobile-toc-chip {
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 0.81rem;
+  font-weight: 600;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.theory-mobile-toc-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* Section Cards & Readable Typography */
+.theory-content-container {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.theory-section-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  box-shadow: var(--shadow-sm);
+  scroll-margin-top: calc(var(--header-height) + 68px);
+}
+
+.theory-section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1.5px solid var(--border-color);
+}
+
+.theory-roman-badge {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: var(--primary-contrast);
+  font-size: 0.88rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.theory-section-title {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.theory-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.theory-paragraph {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.78;
+  color: var(--text-secondary);
+}
+
+.theory-paragraph strong,
+.theory-bullets strong,
+.theory-table strong,
+.theory-callout strong,
+.theory-overview-box strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.theory-subheading {
+  margin: 6px 0 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.4;
+}
+
+.theory-bullets {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.theory-bullets li {
+  font-size: 0.96rem;
+  line-height: 1.74;
+  color: var(--text-secondary);
+}
+
+.theory-bullets li::marker {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* Comparison Tables */
+.theory-table-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 2px 0;
+}
+
+.theory-table-caption {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.theory-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.theory-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.62;
+  min-width: 500px;
+}
+
+.theory-table th,
+.theory-table td {
+  padding: 11px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.theory-table th {
+  background: var(--theory-table-head-bg);
+  color: var(--text-primary);
+  font-weight: 800;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.theory-table tbody tr:nth-child(even) td {
+  background: var(--theory-table-stripe);
+}
+
+.theory-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Callout Boxes (Info / Formula / Tip / Warning) */
+.theory-callout {
+  border-radius: var(--radius-md);
+  padding: 14px 17px;
+  border: 1px solid var(--border-color);
+  border-left-width: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.theory-callout.is-info {
+  background: var(--explain-bg);
+  border-color: var(--explain-border);
+  border-left-color: var(--explain-accent);
+}
+
+.theory-callout.is-formula {
+  background: var(--theory-formula-bg);
+  border-color: var(--theory-formula-border);
+  border-left-color: var(--theory-formula-accent);
+}
+
+.theory-callout.is-tip {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  border-left-color: var(--success);
+}
+
+.theory-callout.is-warning {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+  border-left-color: var(--warning);
+}
+
+.theory-callout-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.38;
+}
+
+.theory-callout.is-info .theory-callout-title {
+  color: var(--explain-title);
+}
+
+.theory-callout.is-formula .theory-callout-title {
+  color: var(--theory-formula-title);
+}
+
+.theory-callout.is-tip .theory-callout-title {
+  color: var(--success-text);
+}
+
+.theory-callout.is-warning .theory-callout-title {
+  color: var(--warning-text);
+}
+
+.theory-callout-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.theory-callout-list li {
+  font-size: 0.93rem;
+  line-height: 1.68;
+  color: var(--text-secondary);
+}
+
+/* Theory Sidebar Item (Left Sidebar in Theory Mode) */
+.theory-sidebar-btn {
+  width: 100%;
+  text-align: left;
+  padding: 12px 13px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: all 0.16s ease;
+}
+
+.theory-sidebar-btn:hover {
+  border-color: var(--primary);
+  background: var(--bg-hover);
+}
+
+.theory-sidebar-btn.is-active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 1px var(--primary-soft-border);
+}
+
+.theory-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.theory-sidebar-sub {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.38;
+}
+
+.theory-sidebar-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* Right Sticky TOC Card */
+.theory-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.theory-toc-link {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.4;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+
+.theory-toc-link:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.theory-toc-link.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary-soft-border);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.theory-toc-roman {
+  font-weight: 800;
+  min-width: 24px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.theory-toc-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.btn-theory-to-quiz-sm {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--primary-contrast);
+  font-size: 0.83rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+}
+
+.btn-theory-to-quiz-sm:hover {
+  background: var(--primary-hover);
+}
+
+/* Bottom CTA & Prev/Next Chapter Footer */
+.theory-bottom-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.theory-cta-card {
+  background: linear-gradient(135deg, var(--primary-soft), var(--bg-surface));
+  border: 1.5px solid var(--primary-soft-border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.theory-cta-text h3 {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.theory-cta-text p {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.btn-theory-to-quiz-lg {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--primary-contrast);
+  font-size: 0.92rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.btn-theory-to-quiz-lg:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.theory-chapter-step-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-theory-step {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+
+.btn-theory-step:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.btn-theory-step:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1180px) {
+  .sidebar-left {
+    top: 0;
+    max-height: 100vh;
+  }
+
+  .theory-mobile-toc {
+    display: block;
+  }
+}
+
+@media (max-width: 860px) {
+  .app-mode-nav {
+    top: 58px;
+  }
+
+  .app-mode-nav-inner {
+    padding: 7px 12px;
+  }
+
+  .mode-switch-group {
+    width: 100%;
+  }
+
+  .mode-tab-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 0.82rem;
+  }
+
+  .mode-tab-pill {
+    display: none;
+  }
+
+  .theory-toc-sidebar {
+    display: none !important;
+  }
+
+  .theory-hero-card {
+    padding: 16px 15px;
+  }
+
+  .theory-hero-title {
+    font-size: 1.18rem;
+  }
+
+  .theory-section-card {
+    padding: 16px 15px;
+    scroll-margin-top: 118px;
+  }
+
+  .theory-section-title {
+    font-size: 1.05rem;
+  }
+
+  .theory-paragraph,
+  .theory-bullets li {
+    font-size: 0.94rem;
+  }
+
+  .theory-cta-card {
+    padding: 16px 15px;
+  }
+
+  .btn-theory-to-quiz-lg {
+    width: 100%;
+    justify-content: center;
   }
 }

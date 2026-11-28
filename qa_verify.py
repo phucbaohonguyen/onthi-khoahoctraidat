@@ -535,8 +535,8 @@ def verify_static_frontend(qa: QAResultTracker):
 
     script_names = [s[0] for s in hv.scripts]
     qa.check(
-        script_names == ["data.js", "app.js"],
-        f"Thứ tự nhúng script chuẩn xác: {script_names} (<script src='data.js'> đứng trước <script src='app.js'>)",
+        script_names == ["data.js", "theory_data.js", "app.js"],
+        f"Thứ tự nhúng script chuẩn xác: {script_names} (<script src='data.js'> & <script src='theory_data.js'> đứng trước <script src='app.js'>)",
     )
 
     # Verify offline 100% (no http://, https://, // CDN or fetch/XMLHttpRequest)
