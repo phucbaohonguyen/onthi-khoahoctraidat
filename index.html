@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Thi Khoa Học Trái Đất (GE1013) — 528 Câu Trắc Nghiệm &amp; Giải Thích</title>
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('ge1013_theme_v1');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <button type="button" id="btnMobileSidebar" class="icon-btn mobile-only" aria-label="Mở danh mục chương và bài tập" title="Danh mục Chương &amp; Bài tập">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="courseTitle" class="brand-title">Khoa học Trái Đất (GE1013)</h1>
+          <p class="brand-subtitle">Hệ thống Luyện thi Trắc nghiệm &amp; Giải thích chi tiết</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="global-progress-pill" id="globalStatsSummary" title="Tiến độ tổng thể toàn bộ 6 chương">
+        <div class="global-progress-top">
+          <span class="gp-label">Tiến độ toàn khóa</span>
+          <span class="gp-numbers" id="globalProgressText">0 / 528 câu (0%)</span>
+        </div>
+        <div class="progress-track progress-track-sm" aria-hidden="true">
+          <div class="progress-fill-correct" id="globalBarCorrect" style="width: 0%"></div>
+          <div class="progress-fill-wrong" id="globalBarWrong" style="width: 0%"></div>
+        </div>
+        <div class="global-progress-meta">
+          <span class="stat-dot stat-dot-correct"><b id="globalCorrectCount">0</b> đúng</span>
+          <span class="stat-dot stat-dot-wrong"><b id="globalWrongCount">0</b> sai</span>
+          <span class="stat-dot stat-dot-Accuracy">Tỷ lệ đúng: <b id="globalAccuracyText">—</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button type="button" id="btnOpenSearch" class="header-action-btn" title="Tìm kiếm nhanh câu hỏi (Ctrl + K)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span class="btn-label-desktop">Tìm câu hỏi</span>
+      </button>
+
+      <button type="button" id="btnOpenResetModal" class="header-action-btn header-action-danger-soft" title="Reset tiến độ làm bài">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="1 4 1 10 7 10"></polyline>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+        </svg>
+        <span class="btn-label-desktop">Reset</span>
+      </button>
+
+      <button type="button" id="btnThemeToggle" class="icon-btn theme-toggle-btn" aria-label="Chuyển đổi chế độ Sáng / Tối" title="Đổi giao diện Sáng / Tối">
+        <!-- Sun Icon (shown in dark mode) -->
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <!-- Moon Icon (shown in light mode) -->
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Backdrop for Drawers -->
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+
+  <!-- Main 3-Column App Layout -->
+  <div class="app-layout">
+    <!-- Left Sidebar: Chapters & Sets -->
+    <aside id="chapterSidebar" class="sidebar-left" aria-label="Danh sách Chương và Bài tập">
+      <div class="sidebar-header">
+        <div>
+          <h2 class="sidebar-title">Chương &amp; Bài tập</h2>
+          <p class="sidebar-desc" id="sidebarMetaText">6 chương • Chia theo bài 20 câu</p>
+        </div>
+        <button type="button" id="btnCloseSidebar" class="icon-btn mobile-only" aria-label="Đóng danh mục">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Global Summary inside Sidebar -->
+      <div class="sidebar-mobile-stats mobile-only" id="sidebarMobileStats"></div>
+
+      <div id="chapterListContainer" class="chapter-list">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </aside>
+
+    <!-- Center Main Content -->
+    <main id="mainWorkspace" class="workspace-main">
+      <!-- Data Error Fallback (only shown if data.js fails to load) -->
+      <div id="dataErrorBox" class="error-card" hidden>
+        <h2>Không tìm thấy dữ liệu câu hỏi (<code>data.js</code>)</h2>
+        <p>Vui lòng đảm bảo file <code>data.js</code> nằm cùng thư mục với <code>index.html</code> và không bị đổi tên.</p>
+      </div>
+
+      <!-- Context Header Card (Active Chapter & Set / Review Mode) -->
+      <section id="workspaceHeaderCard" class="context-card" aria-live="polite">
+        <div class="context-top-row">
+          <div class="context-badges" id="contextBreadcrumbs">
+            <!-- Chapter & Set badges -->
+          </div>
+          <div class="context-chapter-actions">
+            <button type="button" id="btnChapterWrongReview" class="btn-wrong-review">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span id="btnChapterWrongReviewText">Ôn tập câu sai (0)</span>
+            </button>
+          </div>
+        </div>
+
+        <h2 id="contextTitle" class="context-title">Đang tải...</h2>
+        <p id="contextSubtitle" class="context-subtitle"></p>
+
+        <!-- Controls Toolbar: View Mode + Set Filter + Quick Reset Set -->
+        <div class="context-toolbar">
+          <div class="segmented-control" role="group" aria-label="Chế độ hiển thị câu hỏi">
+            <button type="button" id="btnViewSingle" class="seg-btn active" data-view="single">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <line x1="7" y1="9" x2="17" y2="9"></line>
+                <line x1="7" y1="13" x2="13" y2="13"></line>
+              </svg>
+              <span>Từng câu</span>
+            </button>
+            <button type="button" id="btnViewList" class="seg-btn" data-view="list">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+              <span>Tất cả câu</span>
+            </button>
+          </div>
+
+          <div id="setFilterGroup" class="filter-chips" role="group" aria-label="Lọc nhanh câu hỏi trong bài">
+            <button type="button" class="chip-btn active" data-filter="all" id="filterAll">Tất cả</button>
+            <button type="button" class="chip-btn" data-filter="unanswered" id="filterUnanswered">Chưa làm</button>
+            <button type="button" class="chip-btn" data-filter="wrong" id="filterWrong">Đang sai</button>
+          </div>
+
+          <div class="toolbar-spacer"></div>
+
+          <button type="button" id="btnQuickResetSet" class="btn-subtle-action" title="Làm lại bài tập đang mở">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span>Làm lại bài này</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Special Banner for Wrong Questions Review Mode -->
+      <section id="reviewModeBanner" class="review-mode-banner" hidden>
+        <div class="review-banner-info">
+          <div class="review-banner-title-row">
+            <span class="review-live-badge">CHẾ ĐỘ ÔN TẬP CÂU SAI</span>
+            <span id="reviewBannerStats" class="review-banner-stats"></span>
+          </div>
+          <p class="review-banner-desc">
+            Các lựa chọn đã được mở khóa để bạn tự làm lại. Khi chọn đáp án đúng, tiến độ chương được cập nhật ngay nhưng câu hỏi vẫn giữ nguyên trên màn hình để bạn đọc kỹ lời giải thích.
+          </p>
+        </div>
+        <div class="review-banner-actions">
+          <button type="button" id="btnRefilterWrong" class="btn-secondary-sm">
+            Lọc lại câu vẫn còn sai
+          </button>
+          <button type="button" id="btnRestartReviewPass" class="btn-secondary-sm">
+            Mở khóa làm lại lượt này
+          </button>
+          <button type="button" id="btnExitReviewMode" class="btn-primary-sm">
+            Thoát chế độ ôn câu sai
+          </button>
+        </div>
+      </section>
+
+      <!-- Questions Render Container -->
+      <div id="questionsContainer" class="questions-container">
+        <!-- Question card(s) rendered here safely -->
+      </div>
+
+      <!-- Set Completion / Next Set Card -->
+      <div id="setCompletionCard" class="completion-card" hidden></div>
+
+      <!-- Keyboard Shortcut Hint (Desktop Single Mode) -->
+      <div id="keyboardHintBar" class="keyboard-hint-bar desktop-only">
+        <span>Phím tắt nhanh:</span>
+        <kbd>A</kbd>–<kbd>D</kbd> hoặc <kbd>1</kbd>–<kbd>4</kbd> chọn đáp án
+        <span class="sep">•</span>
+        <kbd>←</kbd> <kbd>→</kbd> chuyển câu
+        <span class="sep">•</span>
+        <kbd>R</kbd> làm lại câu đang xem
+      </div>
+    </main>
+
+    <!-- Right Sidebar: Question Palette -->
+    <aside id="paletteSidebar" class="sidebar-right" aria-label="Bảng điều hướng câu hỏi">
+      <div class="palette-card">
+        <div class="palette-header">
+          <div>
+            <h3 class="palette-title">Bảng câu hỏi</h3>
+            <p id="paletteSubtitle" class="palette-subtitle">Bài 1 • 20 câu</p>
+          </div>
+          <button type="button" id="btnClosePalette" class="icon-btn palette-close-mobile" aria-label="Đóng bảng câu hỏi">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 4-Stat Counters -->
+        <div class="palette-stats-grid">
+          <div class="p-stat-box">
+            <span class="p-stat-num" id="paletteTotalCount">0</span>
+            <span class="p-stat-label">Tổng câu</span>
+          </div>
+          <div class="p-stat-box p-stat-correct">
+            <span class="p-stat-num" id="paletteCorrectCount">0</span>
+            <span class="p-stat-label">Đúng</span>
+          </div>
+          <div class="p-stat-box p-stat-wrong">
+            <span class="p-stat-num" id="paletteWrongCount">0</span>
+            <span class="p-stat-label">Sai</span>
+          </div>
+          <div class="p-stat-box p-stat-unanswered">
+            <span class="p-stat-num" id="paletteUnansweredCount">0</span>
+            <span class="p-stat-label">Chưa làm</span>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="palette-legend" aria-hidden="true">
+          <span class="legend-item"><i class="legend-swatch swatch-unanswered"></i>Chưa làm</span>
+          <span class="legend-item"><i class="legend-swatch swatch-correct"></i>Đúng</span>
+          <span class="legend-item"><i class="legend-swatch swatch-wrong"></i>Sai</span>
+        </div>
+
+        <!-- Number Grid -->
+        <div id="paletteGrid" class="palette-grid" role="navigation" aria-label="Danh sách ô số câu hỏi">
+          <!-- Buttons 1..N -->
+        </div>
+
+        <!-- Set Navigation Quick Footer -->
+        <div id="paletteSetNav" class="palette-set-nav">
+          <button type="button" id="btnPrevSet" class="btn-set-step" title="Chuyển về bài tập trước">
+            ← Bài trước
+          </button>
+          <button type="button" id="btnNextSet" class="btn-set-step" title="Chuyển sang bài tập tiếp theo">
+            Bài tiếp →
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile Bottom Sticky Bar for Instant Navigation & Palette Drawer -->
+  <nav id="mobileBottomBar" class="mobile-bottom-bar" aria-label="Điều hướng nhanh trên điện thoại">
+    <button type="button" id="btnMobilePrevQ" class="m-bar-btn" aria-label="Câu trước">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <span>Trước</span>
+    </button>
+
+    <button type="button" id="btnMobileOpenPalette" class="m-bar-palette-trigger">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+      </svg>
+      <span id="mobilePaletteSummaryText">Bảng câu hỏi</span>
+    </button>
+
+    <button type="button" id="btnMobileNextQ" class="m-bar-btn" aria-label="Câu tiếp theo">
+      <span>Tiếp</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+  </nav>
+
+  <!-- Scroll to Top Floating Button (shown when scrolling down in List Mode) -->
+  <button type="button" id="btnScrollTop" class="scroll-top-btn" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <!-- Reset Progress Confirmation Modal -->
+  <div id="resetModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-header-title">
+          <span class="modal-danger-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+          </span>
+          <h3 id="resetModalTitle">Tùy chọn Reset tiến độ</h3>
+        </div>
+        <button type="button" id="btnCloseResetModal" class="icon-btn" aria-label="Đóng hộp thoại">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-intro">Chọn phạm vi tiến độ bạn muốn xóa để làm lại từ đầu:</p>
+
+        <div class="reset-options-list" role="radiogroup" aria-label="Phạm vi reset tiến độ">
+          <label class="reset-option-card" id="resetOptSetLabel">
+            <input type="radio" name="resetScope" value="set" checked />
+            <div class="reset-option-content">
+              <div class="reset-option-title" id="resetOptSetTitle">Làm lại Bài tập hiện tại</div>
+              <div class="reset-option-desc" id="resetOptSetDesc">Xóa kết quả đã chọn trong bài tập đang mở.</div>
+            </div>
+          </label>
+
+          <label class="reset-option-card" id="resetOptChapterLabel">
+            <input type="radio" name="resetScope" value="chapter" />
+            <div class="reset-option-content">
+              <div class="reset-option-title" id="resetOptChapterTitle">Reset Chương hiện tại</div>
+              <div class="reset-option-desc" id="resetOptChapterDesc">Xóa toàn bộ kết quả của chương đang chọn.</div>
+            </div>
+          </label>
+
+          <label class="reset-option-card reset-option-card-all" id="resetOptAllLabel">
+            <input type="radio" name="resetScope" value="all" />
+            <div class="reset-option-content">
+              <div class="reset-option-title">Reset toàn bộ tiến độ (Cả 6 chương)</div>
+              <div class="reset-option-desc" id="resetOptAllDesc">Xóa sạch kết quả của tất cả 528 câu hỏi trong toàn khóa học.</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btnCancelReset" class="btn-modal-cancel">Hủy bỏ</button>
+        <button type="button" id="btnConfirmReset" class="btn-modal-danger">Xác nhận Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="searchModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle" hidden>
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <h3 id="searchModalTitle">Tra cứu câu hỏi trong 6 chương</h3>
+        <button type="button" id="btnCloseSearchModal" class="icon-btn" aria-label="Đóng tìm kiếm">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="searchInput" class="search-input" placeholder="Nhập từ khóa câu hỏi, khoáng vật, thuật ngữ hoặc số câu (vd: Mohs, sóng P, Câu 95)..." autocomplete="off" />
+        </div>
+        <div id="searchMetaText" class="search-meta-text">Nhập ít nhất 2 ký tự để tìm kiếm nhanh trong 528 câu hỏi.</div>
+        <div id="searchResultsList" class="search-results-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Offline Data & App Scripts -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
