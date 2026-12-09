@@ -533,7 +533,7 @@ def verify_static_frontend(qa: QAResultTracker):
         f"HTML errors={hv.errors}, unclosed={hv.stack}, dup_ids={dup_ids}",
     )
 
-    script_names = [s[0] for s in hv.scripts]
+    script_names = [s[0].split("?")[0] for s in hv.scripts]
     qa.check(
         script_names == ["data.js", "theory_data.js", "mock_data.js", "app.js"],
         f"Thứ tự nhúng script chuẩn xác: {script_names} (<script src='data.js'>, 'theory_data.js', 'mock_data.js' đứng trước 'app.js')",

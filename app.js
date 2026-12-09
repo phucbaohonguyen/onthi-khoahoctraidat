@@ -1666,7 +1666,7 @@
   var theoryTocObserver = null;
 
   var theoryUiState = {
-    appMode: 'quiz', // 'quiz' | 'theory'
+    appMode: 'quiz', // 'quiz' | 'theory' | 'mock'
     activeTheoryChapterId: 'chapter-1'
   };
 
@@ -2743,6 +2743,20 @@
   function renderMockHub() {
     if (!dom.mockWorkspace) return;
     dom.mockWorkspace.innerHTML = '';
+
+    if (!mockExams.length) {
+      var errBox = document.createElement('div');
+      errBox.className = 'data-error-box';
+      var errTitle = document.createElement('strong');
+      errTitle.textContent = 'Chưa nạp được dữ liệu 5 đề thi thử (mock_data.js).';
+      var errHint = document.createElement('p');
+      errHint.textContent =
+        'Trình duyệt có thể đang giữ bộ nhớ đệm cũ. Vui lòng nhấn Ctrl + F5 (hoặc tải lại trang) để nạp dữ liệu mới nhất.';
+      errBox.appendChild(errTitle);
+      errBox.appendChild(errHint);
+      dom.mockWorkspace.appendChild(errBox);
+      return;
+    }
 
     // 1. Hero + Settings Bar
     var hero = document.createElement('section');
