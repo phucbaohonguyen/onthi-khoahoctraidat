@@ -122,6 +122,18 @@
           <span>Luyện tập trắc nghiệm</span>
           <span class="mode-tab-pill">528 câu</span>
         </button>
+
+        <button type="button" id="btnModeMock" class="mode-tab-btn" role="tab" aria-selected="false" data-mode="mock">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2 2"></path>
+            <path d="M5 3L2 6"></path>
+            <path d="M22 6l-3-3"></path>
+            <path d="M9 2h6"></path>
+          </svg>
+          <span>Thi thử</span>
+          <span class="mode-tab-pill">5 đề • 300 câu</span>
+        </button>
       </div>
 
       <div id="modeNavStatus" class="mode-nav-status desktop-only"></div>
@@ -157,6 +169,10 @@
 
       <div id="theorySidebarList" class="chapter-list" hidden>
         <!-- Populated dynamically by app.js in Theory Mode -->
+      </div>
+
+      <div id="mockSidebarList" class="chapter-list" hidden>
+        <!-- Populated dynamically by app.js in Mock Exam Mode -->
       </div>
     </aside>
 
@@ -281,6 +297,9 @@
         <div id="theoryContentContainer" class="theory-content-container"></div>
         <div id="theoryBottomFooter" class="theory-bottom-footer"></div>
       </section>
+
+      <!-- Mock Exams Workspace (Hidden when not in Mock Mode) -->
+      <section id="mockWorkspace" class="mock-workspace" aria-label="Khu vực Thi thử 5 đề" hidden></section>
     </main>
 
     <!-- Right Sidebar: Question Palette -->
@@ -357,6 +376,57 @@
           <button type="button" id="btnTheoryTocToQuiz" class="btn-theory-to-quiz-sm">
             Làm bài tập Chương này →
           </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Sidebar: Mock Exam Question Palette & Timer -->
+    <aside id="mockPaletteSidebar" class="sidebar-right mock-palette-sidebar" aria-label="Bảng điều hướng đề thi thử" hidden>
+      <div class="palette-card">
+        <div class="palette-header">
+          <div>
+            <h3 id="mockPaletteTitle" class="palette-title">Bảng câu hỏi</h3>
+            <p id="mockPaletteSubtitle" class="palette-subtitle">Đề thi thử • 60 câu</p>
+          </div>
+          <button type="button" id="btnCloseMockPalette" class="icon-btn palette-close-mobile" aria-label="Đóng bảng câu hỏi thi thử">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div id="mockTimerBox" class="mock-timer-pill" hidden>
+          <span class="mock-timer-label">Thời gian còn lại</span>
+          <span id="mockTimerValue" class="mock-timer-value">60:00</span>
+        </div>
+
+        <div class="palette-stats-grid">
+          <div class="p-stat-box">
+            <span class="p-stat-num" id="mockPaletteTotal">60</span>
+            <span class="p-stat-label">Tổng câu</span>
+          </div>
+          <div class="p-stat-box p-stat-correct">
+            <span class="p-stat-num" id="mockPaletteAnswered">0</span>
+            <span class="p-stat-label" id="mockPaletteAnsweredLabel">Đã chọn</span>
+          </div>
+          <div class="p-stat-box p-stat-flagged">
+            <span class="p-stat-num" id="mockPaletteFlagged">0</span>
+            <span class="p-stat-label" id="mockPaletteFlaggedLabel">Xem lại</span>
+          </div>
+          <div class="p-stat-box p-stat-unanswered">
+            <span class="p-stat-num" id="mockPaletteRemaining">60</span>
+            <span class="p-stat-label">Chưa làm</span>
+          </div>
+        </div>
+
+        <div id="mockPaletteLegend" class="palette-legend" aria-hidden="true"></div>
+
+        <div id="mockPaletteGrid" class="palette-grid mock-palette-grid" role="navigation" aria-label="Danh sách ô số đề thi thử"></div>
+
+        <div class="mock-palette-actions">
+          <button type="button" id="btnMockSubmitExam" class="btn-theory-to-quiz-sm">Nộp bài &amp; Chấm điểm</button>
+          <button type="button" id="btnMockBackToHub" class="btn-set-step">← Danh sách đề</button>
         </div>
       </div>
     </aside>
@@ -476,12 +546,35 @@
     </div>
   </div>
 
+  <!-- Mock Exam Submit Confirmation Modal -->
+  <div id="mockSubmitModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="mockSubmitModalTitle" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="mockSubmitModalTitle">Xác nhận nộp bài Thi thử</h3>
+        <button type="button" id="btnCloseMockSubmitModal" class="icon-btn" aria-label="Đóng xác nhận nộp bài">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="mockSubmitModalDesc" class="modal-intro">Bạn có chắc chắn muốn nộp bài thi thử ngay bây giờ?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnCancelMockSubmit" class="btn-modal-cancel">Tiếp tục làm bài</button>
+        <button type="button" id="btnConfirmMockSubmit" class="btn-primary-sm">Xác nhận nộp bài</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- Offline Data & App Scripts -->
   <script src="data.js"></script>
   <script src="theory_data.js"></script>
+  <script src="mock_data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
